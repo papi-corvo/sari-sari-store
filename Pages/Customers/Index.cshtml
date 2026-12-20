@@ -1,0 +1,92 @@
+@page
+@model SariSariStore.Pages.Customers.IndexModel
+@{
+    ViewData["Title"] = "Utang";
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="mb-4 rounded-xl border border-leaf-500/30 bg-leaf-100 px-4 py-3 text-sm font-medium text-leaf-700">@message</div>
+}
+
+<div class="mb-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Total utang ng bayan</p>
+        <p class="tabular mt-1 text-3xl font-extrabold tracking-tight break-words text-chili-600">@Money.Peso(Model.TotalOutstanding)</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Customers with balance</p>
+        <p class="tabular mt-1 text-3xl font-extrabold tracking-tight">@Model.OwingCount</p>
+    </div>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+
+    <section class="card overflow-hidden">
+        <div class="border-b border-paper-dark px-4 py-3">
+            <h2 class="text-sm font-bold">Utang list</h2>
+            <p class="text-xs text-ink-soft">Biggest balances first</p>
+        </div>
+
+        <form method="get" class="flex gap-2 border-b border-paper-dark px-4 py-3">
+            <input class="input" type="search" name="q" value="@Model.Q" placeholder="Search customer…" data-input="search-customer" maxlength="80" />
+            <button type="submit" class="btn-dark !px-3">Search</button>
+        </form>
+
+        @if (Model.Customers.Count == 0)
+        {
+            <p class="px-4 py-10 text-center text-sm text-ink-soft">No customers yet. Add the first one on the right.</p>
+        }
+        else
+        {
+            <ul class="divide-y divide-paper-dark">
+                @foreach (var customer in Model.Customers)
+                {
+                    <li>
+                        <a asp-page="/Customers/Details" asp-route-id="@customer.Id"
+                           class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-paper/60">
+                            <span class="min-w-0">
+                                <span class="block truncate text-sm font-semibold">@customer.Name</span>
+                                <span class="text-xs text-ink-soft">@(customer.Phone ?? customer.Note ?? "—")</span>
+                            </span>
+                            <span class="shrink-0 text-right">
+                                <span class="tabular block text-sm font-bold @(customer.BalanceCentavos > 0 ? "text-chili-600" : "text-leaf-700")">
+                                    @Money.Peso(customer.BalanceCentavos)
+                                </span>
+                                <span class="text-[11px] text-ink-soft">@(customer.BalanceCentavos > 0 ? "owes" : "clear")</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card p-4 md:p-5">
+        <h2 class="text-sm font-bold">Add a customer</h2>
+        <p class="mt-1 text-xs text-ink-soft">Neighbors, regulars, whoever takes utang.</p>
+
+        <form method="post" asp-page-handler="Add" class="mt-4 grid gap-3">
+            <div>
+                <label class="label" asp-for="NewName">Name</label>
+                <input class="input" asp-for="NewName" placeholder="e.g. Mang Tonyo" data-input="person" maxlength="80" />
+                <span asp-validation-for="NewName" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+            <div>
+                <label class="label" asp-for="NewPhone">Phone (optional)</label>
+                <input class="input" asp-for="NewPhone" placeholder="09xx xxx xxxx" type="text" inputmode="tel" autocomplete="tel" data-input="phone" maxlength="30" />
+                <span asp-validation-for="NewPhone" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+            <div>
+                <label class="label" asp-for="NewNote">Note (optional)</label>
+                <input class="input" asp-for="NewNote" placeholder="e.g. pays every Saturday" data-input="note" maxlength="200" />
+                <span asp-validation-for="NewNote" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+            <button type="submit" class="btn-primary justify-self-start">Add customer</button>
+        </form>
+
+        <p class="mt-4 rounded-xl bg-paper px-3.5 py-3 text-xs text-ink-soft">
+            To let someone take utang, open a sale in the POS and switch the payment to <span class="font-semibold">Utang</span>.
+        </p>
+    </section>
+</div>

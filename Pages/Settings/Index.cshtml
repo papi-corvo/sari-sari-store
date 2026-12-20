@@ -1,0 +1,143 @@
+@page
+@model SariSariStore.Pages.Settings.IndexModel
+@{
+    ViewData["Title"] = "Settings";
+    var message = TempData["Message"] as string;
+    var error = TempData["Error"] as string;
+}
+
+@if (message is string)
+{
+    <div class="mb-4 rounded-xl border border-leaf-500/30 bg-leaf-100 px-4 py-3 text-sm font-medium text-leaf-700">@message</div>
+}
+
+@if (error is string)
+{
+    <div class="mb-4 rounded-xl border border-chili-500/30 bg-chili-100 px-4 py-3 text-sm font-medium text-chili-700">@error</div>
+}
+
+<div class="grid max-w-3xl gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-paper-dark bg-white px-4 py-3">
+        <span class="flex items-center gap-2 text-sm font-semibold">
+            <span class="h-2 w-2 rounded-full bg-leaf-500"></span>
+            Logged in as owner
+        </span>
+        <form method="post" asp-page-handler="SignOut">
+            <button type="submit" class="btn-ghost !px-3.5 !py-1.5 text-xs">Sign out</button>
+        </form>
+    </div>
+
+    <form method="post" class="card p-4 md:p-5">
+        <h2 class="text-sm font-bold">Store details</h2>
+        <p class="mt-1 text-xs text-ink-soft">Shown in the app header and on the login page.</p>
+
+        <div class="mt-4 grid gap-3">
+            <div>
+                <label class="label" asp-for="StoreName">Store name</label>
+                <input class="input" asp-for="StoreName" data-input="store" maxlength="80" />
+                <span asp-validation-for="StoreName" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary mt-4">Save settings</button>
+    </form>
+
+    <section class="card p-4 md:p-5">
+        <h2 class="text-sm font-bold">Owner PIN</h2>
+        <p class="mt-1 text-xs text-ink-soft">
+            Enter a new 4 to 8 digit PIN to replace the current one. You will use it the next time you log in.
+        </p>
+
+        <form method="post" asp-page-handler="SetPin" class="mt-4 grid gap-3">
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="new-pin">New PIN</label>
+                    <div class="relative">
+                        <input id="new-pin" name="NewPin" class="input tabular pr-11" type="password" data-pin
+                               inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" title="Use 4 to 8 digits"
+                               autocomplete="new-password" placeholder="4 to 8 digits" required />
+                        <button type="button" data-pin-toggle="new-pin" aria-label="Show PIN" aria-pressed="false"
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">
+                            <svg data-eye-show width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                            <svg data-eye-hide hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A18.15 18.15 0 0 0 2 11s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="label" for="confirm-pin">Confirm new PIN</label>
+                    <div class="relative">
+                        <input id="confirm-pin" name="ConfirmPin" class="input tabular pr-11" type="password" data-pin
+                               inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" title="Use 4 to 8 digits"
+                               autocomplete="new-password" placeholder="Type it again" required />
+                        <button type="button" data-pin-toggle="confirm-pin" aria-label="Show PIN" aria-pressed="false"
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">
+                            <svg data-eye-show width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                            <svg data-eye-hide hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A18.15 18.15 0 0 0 2 11s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary justify-self-start">Change PIN</button>
+        </form>
+    </section>
+
+    <section class="card p-4 md:p-5">
+        <h2 class="text-sm font-bold">Backup</h2>
+        <p class="mt-1 text-xs text-ink-soft">
+            The whole store lives in one SQLite file. The app saves an automatic copy once a day and keeps the latest 14.
+        </p>
+
+        <div class="mt-3 rounded-xl bg-paper px-3.5 py-3 font-mono text-xs break-all text-ink-soft">
+            @Model.DatabaseFile
+        </div>
+
+        <a asp-page="/Settings/Index" asp-page-handler="Backup" class="btn-dark mt-3">Download backup</a>
+
+        <div class="mt-5 border-t border-paper-dark pt-4">
+            <h3 class="text-sm font-bold">Restore a backup</h3>
+            <p class="mt-1 text-xs text-ink-soft">
+                Restoring replaces all current data with the chosen copy. The app saves a safety copy of the current data first.
+            </p>
+
+            @if (Model.Backups.Count == 0)
+            {
+                <p class="mt-3 rounded-xl bg-paper px-3.5 py-3 text-xs text-ink-soft">No automatic backups yet. One is made when the app starts.</p>
+            }
+            else if (!Model.HasOwnerPin)
+            {
+                <p class="mt-3 rounded-xl bg-paper px-3.5 py-3 text-xs text-ink-soft">Set an Owner PIN above to enable restore.</p>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Restore" class="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
+                      onsubmit="return confirm('Restore this backup? All current data will be replaced. A safety copy of the current data is saved first.');">
+                    <div>
+                        <label class="label" for="backup-file">Automatic backups</label>
+                        <select id="backup-file" name="BackupFile" class="input" required>
+                            @foreach (var backup in Model.Backups)
+                            {
+                                <option value="@backup.FileName">
+                                    @backup.CreatedAt.ToString("MMM d, h:mm tt") — @((backup.SizeBytes / 1024.0).ToString("0")) KB
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-dark">Restore</button>
+                </form>
+            }
+        </div>
+    </section>
+
+    <section class="card p-4 md:p-5">
+        <h2 class="text-sm font-bold">Opening the app</h2>
+        <p class="mt-1 text-xs leading-relaxed text-ink-soft">
+            Run <code class="rounded bg-paper px-1.5 py-0.5 font-mono">npm run dev</code> on this computer,
+            then open <code class="rounded bg-paper px-1.5 py-0.5 font-mono">http://localhost:5080</code> in the browser.
+            The app only answers on this computer.
+        </p>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/owner-login.js" asp-append-version="true"></script>
+}

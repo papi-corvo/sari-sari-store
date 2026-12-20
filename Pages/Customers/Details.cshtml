@@ -1,0 +1,129 @@
+@page
+@model SariSariStore.Pages.Customers.DetailsModel
+@{
+    ViewData["Title"] = Model.Customer!.Name;
+    var customer = Model.Customer!;
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="mb-4 rounded-xl border border-leaf-500/30 bg-leaf-100 px-4 py-3 text-sm font-medium text-leaf-700">@message</div>
+}
+
+<a asp-page="/Customers/Index" class="mb-3 inline-block text-sm font-semibold text-ink-soft hover:text-ink">← Utang list</a>
+
+<div class="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+
+    <div class="flex flex-col gap-4">
+        <section class="card p-4 md:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold">@customer.Name</h2>
+                    <p class="text-xs text-ink-soft">
+                        @(customer.Phone ?? "no phone")
+                        @if (!string.IsNullOrWhiteSpace(customer.Note))
+                        {
+                            <span> · @customer.Note</span>
+                        }
+                    </p>
+                </div>
+                <div class="ml-auto text-right">
+                    <p class="stat-label">Balance</p>
+                    <p class="tabular text-3xl font-extrabold tracking-tight @(customer.BalanceCentavos > 0 ? "text-chili-600" : "text-leaf-700")">
+                        @Money.Peso(customer.BalanceCentavos)
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card overflow-hidden">
+            <div class="border-b border-paper-dark px-4 py-3">
+                <h2 class="text-sm font-bold">Ledger</h2>
+                <p class="text-xs text-ink-soft">Newest first</p>
+            </div>
+
+            @if (Model.Entries.Count == 0)
+            {
+                <p class="px-4 py-10 text-center text-sm text-ink-soft">No utang yet. Charge a sale to this customer from the POS.</p>
+            }
+            else
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-paper/60">
+                            <tr>
+                                <th class="th">When</th>
+                                <th class="th">Entry</th>
+                                <th class="th text-right">Amount</th>
+                                <th class="th hidden text-right sm:table-cell">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-paper-dark">
+                            @foreach (var entry in Model.Entries)
+                            {
+                                <tr>
+                                    <td class="td whitespace-nowrap text-ink-soft">@entry.CreatedAt.ToString("MMM d")</td>
+                                    <td class="td">
+                                        <span class="chip @(entry.Type == CreditEntryType.Charge ? "bg-chili-100 text-chili-700" : "bg-leaf-100 text-leaf-700")">
+                                            @entry.Type
+                                        </span>
+                                        <span class="ml-1 text-xs text-ink-soft">@entry.Note</span>
+                                    </td>
+                                    <td class="td tabular whitespace-nowrap text-right font-semibold @(entry.AmountCentavos < 0 ? "text-leaf-700" : "")">
+                                        @(entry.AmountCentavos < 0 ? "−" : "+")@Money.Peso(Math.Abs(entry.AmountCentavos))
+                                    </td>
+                                    <td class="td tabular hidden text-right sm:table-cell">@Money.Peso(entry.BalanceAfterCentavos)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <section class="card h-fit p-4 md:p-5">
+        <h2 class="text-sm font-bold">Record a payment</h2>
+        <p class="mt-1 text-xs text-ink-soft">Cash handed over against the balance.</p>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <form method="post" asp-page-handler="Pay" class="mt-4 grid gap-3">
+            <input type="hidden" name="id" value="@customer.Id" />
+            <div>
+                <label class="label" asp-for="Amount">Amount (₱)</label>
+                <input class="input tabular" asp-for="Amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" data-input="money" />
+            </div>
+            <div>
+                <label class="label" asp-for="PaymentNote">Note (optional)</label>
+                <input class="input" asp-for="PaymentNote" placeholder="e.g. partial payment" data-input="note" maxlength="120" />
+            </div>
+            <button type="submit" class="btn-primary justify-self-start" disabled="@(customer.BalanceCentavos <= 0)">
+                Record payment
+            </button>
+        </form>
+
+        <div class="mt-4 grid gap-1.5">
+            <button type="button" class="pos-fill btn-ghost justify-start text-xs" data-amount="@(customer.BalanceCentavos / 100m)" disabled="@(customer.BalanceCentavos <= 0)">
+                Pay full balance — @Money.Peso(customer.BalanceCentavos)
+            </button>
+            <a asp-page="/Sales/New" class="btn-ghost justify-start text-xs">New utang sale</a>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.pos-fill').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var amount = document.querySelector('input[name="Amount"]');
+                if (amount) { amount.value = button.dataset.amount; amount.focus(); }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,117 @@
+@page
+@model SariSariStore.Pages.Reports.IndexModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<form method="get" class="card mb-4 grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto]">
+    <div>
+        <label class="label" for="from">From</label>
+        <input id="from" class="input" type="date" name="from" value="@Model.Start.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label class="label" for="to">To</label>
+        <input id="to" class="input" type="date" name="to" value="@Model.End.ToString("yyyy-MM-dd")" />
+    </div>
+    <button type="submit" class="btn-dark self-end">Show</button>
+</form>
+
+<div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Sales</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight break-words">@Money.Peso(Model.Total)</p>
+        <p class="text-xs text-ink-soft">@Model.Count sale@(Model.Count == 1 ? "" : "s")</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Profit</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight break-words text-leaf-700">@Money.Peso(Model.Profit)</p>
+        <p class="text-xs text-ink-soft">@(Model.Total == 0 ? 0 : (int)Math.Round(Model.Profit * 100.0 / Model.Total))% margin</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Average sale</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight break-words">@Money.Peso(Model.AverageSale)</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Utang taken</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight break-words text-chili-600">@Money.Peso(Model.Credit)</p>
+        <p class="mt-1 text-xs text-ink-soft">Kupit: <span class="font-semibold">@Money.Peso(Model.Kupit)</span>@if (Model.KupitCount > 0)
+        {<span class="hidden sm:inline"> · @Model.KupitCount take-home</span>}</p>
+    </div>
+</div>
+
+<div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
+    <section class="card overflow-hidden">
+        <div class="border-b border-paper-dark px-4 py-3">
+            <h2 class="text-sm font-bold">Daily takings</h2>
+        </div>
+        @if (Model.Days.Count == 0)
+        {
+            <p class="px-4 py-8 text-sm text-ink-soft">No sales in this range.</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-paper/60">
+                        <tr>
+                            <th class="th">Day</th>
+                            <th class="th text-right">Sales</th>
+                            <th class="th hidden text-right sm:table-cell">Profit</th>
+                            <th class="th text-right">Utang</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-paper-dark">
+                        @foreach (var day in Model.Days)
+                        {
+                            <tr>
+                                <td class="td">
+                                    <span class="font-medium">@day.Day.ToString("ddd, MMM d")</span>
+                                    <span class="block text-xs text-ink-soft">@day.Count sale@(day.Count == 1 ? "" : "s")</span>
+                                </td>
+                                <td class="td tabular text-right font-semibold">@Money.Peso(day.Total)</td>
+                                <td class="td tabular hidden text-right text-leaf-700 sm:table-cell">@Money.Peso(day.Profit)</td>
+                                <td class="td tabular text-right text-ink-soft">@Money.Peso(day.Credit)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card overflow-hidden">
+        <div class="border-b border-paper-dark px-4 py-3">
+            <h2 class="text-sm font-bold">Top products</h2>
+        </div>
+        @if (Model.Products.Count == 0)
+        {
+            <p class="px-4 py-8 text-sm text-ink-soft">Nothing sold in this range yet.</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-paper/60">
+                        <tr>
+                            <th class="th">Product</th>
+                            <th class="th text-right">Sold</th>
+                            <th class="th hidden text-right sm:table-cell">Revenue</th>
+                            <th class="th text-right">Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-paper-dark">
+                        @foreach (var product in Model.Products)
+                        {
+                            <tr>
+                                <td class="td max-w-[14rem] truncate font-medium">@product.Name</td>
+                                <td class="td tabular text-right">@product.Quantity</td>
+                                <td class="td tabular hidden text-right font-semibold sm:table-cell">@Money.Peso(product.Revenue)</td>
+                                <td class="td tabular text-right text-leaf-700">@Money.Peso(product.Profit)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,89 @@
+@page
+@model SariSariStore.Pages.Sales.IndexModel
+@{
+    ViewData["Title"] = "Sales";
+}
+
+<form method="get" class="card mb-4 grid gap-3 p-3 sm:grid-cols-[1fr_1fr_auto]">
+    <div>
+        <label class="label" for="from">From</label>
+        <input id="from" class="input" type="date" name="from" value="@Model.Start.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label class="label" for="to">To</label>
+        <input id="to" class="input" type="date" name="to" value="@Model.End.ToString("yyyy-MM-dd")" />
+    </div>
+    <button type="submit" class="btn-dark self-end">Show</button>
+</form>
+
+<div class="mb-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Total sales</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight wrap-break-word">@Money.Peso(Model.RangeTotal)</p>
+        <p class="text-xs text-ink-soft">@Model.Count sale@(Model.Count == 1 ? "" : "s")</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Profit</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight wrap-break-word text-leaf-700">@Money.Peso(Model.RangeProfit)</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Charged to utang</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight wrap-break-word text-chili-600">@Money.Peso(Model.RangeCredit)</p>
+    </div>
+    <div class="card p-3 md:p-4">
+        <p class="stat-label">Kupit</p>
+        <p class="tabular mt-1 text-2xl font-extrabold tracking-tight wrap-break-word">@Money.Peso(Model.RangeKupit)</p>
+        <p class="text-xs text-ink-soft">@Model.KupitCount household take-home@(Model.KupitCount == 1 ? "" : "s")</p>
+    </div>
+</div>
+
+<section class="card overflow-hidden">
+    @if (Model.Sales.Count == 0)
+    {
+        <div class="px-4 py-12 text-center">
+            <p class="font-semibold">No sales in this period</p>
+            <p class="mt-1 text-sm text-ink-soft">Pick a wider date range or start a new sale.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-paper/60">
+                    <tr>
+                        <th class="th">Sale no.</th>
+                        <th class="th hidden sm:table-cell">When</th>
+                        <th class="th hidden sm:table-cell">Items</th>
+                        <th class="th">Payment</th>
+                        <th class="th text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-dark">
+                    @foreach (var sale in Model.Sales)
+                    {
+                        <tr class="hover:bg-paper/50">
+                            <td class="td font-semibold whitespace-nowrap">@sale.Reference</td>
+                            <td class="td hidden whitespace-nowrap text-ink-soft sm:table-cell">@sale.SoldAt.ToString("MMM d, h:mm tt")</td>
+                            <td class="td hidden text-ink-soft sm:table-cell">@sale.Items.Sum(i => i.Quantity) pcs</td>
+                            <td class="td">
+                                @if (sale.IsKupit)
+                                {
+                                    <span class="chip bg-paper-dark text-ink">Kupit@(string.IsNullOrWhiteSpace(sale.Note) ? "" : $" · {sale.Note}")</span>
+                                }
+                                else if (sale.IsCredit)
+                                {
+                                    <span class="chip bg-chili-100 text-chili-700">Utang · @sale.Customer?.Name</span>
+                                }
+                                else
+                                {
+                                    <span class="chip bg-leaf-100 text-leaf-700">Cash</span>
+                                }
+                            </td>
+                            <td class="td tabular text-right font-semibold">@Money.Peso(sale.TotalCentavos)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

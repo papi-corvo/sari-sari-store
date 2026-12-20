@@ -1,0 +1,112 @@
+@inject AppDbContext Db
+@{
+    var currentPage = ViewContext.RouteData.Values["page"] as string ?? "";
+    var storeName = Db.Settings.Find("StoreName")?.Value ?? "Sari-Sari Store";
+
+    var nav = new (string Page, string Label, string Icon)[]
+    {
+        ("/Index", "Dashboard", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"),
+        ("/Sales/New", "New Sale", "M12 5v14M5 12h14"),
+        ("/Sales/Index", "Sales", "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"),
+        ("/Products/Index", "Products", "M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"),
+        ("/Inventory/Index", "Inventory", "M12 3l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"),
+        ("/Customers/Index", "Utang", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"),
+        ("/Reports/Index", "Reports", "M4 20V10M10 20V4M16 20v-7M2 20h20"),
+        ("/Settings/Index", "Settings", "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M7 14v6")
+    };
+
+    string NavClass(string page)
+    {
+        var active = currentPage.StartsWith(page.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)
+                     || (page == "/Index" && currentPage == "/Index");
+        return active
+            ? "flex items-center gap-3 rounded-xl bg-brand-400 px-3.5 py-2.5 text-sm font-bold text-ink"
+            : "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-paper/70 hover:bg-white/10 hover:text-paper";
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#12251d" />
+    <title>@ViewData["Title"] · @storeName</title>
+    <link rel="stylesheet" href="~/css/output.css" asp-append-version="true" />
+    <script src="~/js/app.js" defer></script>
+    <script src="~/js/input-guard.js" asp-append-version="true" defer></script>
+</head>
+<body class="min-h-screen">
+<div class="flex min-h-screen">
+
+    <aside id="sidebar"
+           class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-ink px-3 py-5 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0">
+        <div class="mb-6 flex items-center gap-3 px-1">
+            <a asp-page="/Index" class="flex min-w-0 flex-1 items-center gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-400 text-lg font-extrabold text-ink">SS</span>
+                <span class="min-w-0">
+                    <span class="block truncate text-base font-extrabold text-paper">@storeName</span>
+                    <span class="block text-xs font-medium text-paper/55">Offline POS</span>
+                </span>
+            </a>
+            <button type="button" data-sidebar-close aria-label="Close menu"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-paper/60 hover:bg-white/10 hover:text-paper md:hidden">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+
+        <nav class="flex flex-1 flex-col gap-1" aria-label="Main">
+            @foreach (var item in nav)
+            {
+                <a asp-page="@item.Page" class="@NavClass(item.Page)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@item.Icon" /></svg>
+                    @item.Label
+                </a>
+            }
+        </nav>
+
+        <form method="post" asp-page="/Login" asp-page-handler="SignOut" class="mt-4">
+            <button type="submit" class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-paper/70 hover:bg-white/10 hover:text-paper">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                Sign out
+            </button>
+        </form>
+    </aside>
+
+    <div id="sidebar-backdrop"
+         class="fixed inset-0 z-30 hidden bg-ink/50 md:hidden"></div>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <div class="awning" aria-hidden="true"></div>
+
+        <header class="sticky top-0 z-20 border-b border-paper-dark bg-paper/85 backdrop-blur-md">
+            <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:px-8 md:py-4">
+                <button type="button" data-sidebar-toggle
+                        class="btn-ghost !px-2.5 !py-2 md:hidden" aria-label="Open menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+
+                <div class="min-w-0 flex-1">
+                    <h1 class="truncate text-lg font-extrabold md:text-2xl">@ViewData["Title"]</h1>
+                </div>
+
+                <a asp-page="/Sales/New" class="btn-primary !px-3.5 !py-2 text-xs md:!px-4 md:!py-2.5 md:text-sm">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                         stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                    New Sale
+                </a>
+            </div>
+        </header>
+
+        <main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:px-8 md:py-8">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
