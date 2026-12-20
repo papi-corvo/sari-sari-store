@@ -1,0 +1,159 @@
+@page
+@model SariSariStore.Pages.LoginModel
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = Model.NeedsSetup ? "Set up Owner PIN" : "Log in";
+    var error = ViewData.ModelState[string.Empty]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+
+<div class="mx-auto grid min-h-[calc(100vh-10px)] w-full max-w-6xl items-stretch gap-5 px-4 py-6 md:grid-cols-[1.05fr_1fr] md:gap-8 md:px-8 md:py-10">
+    <section class="relative overflow-hidden rounded-3xl bg-ink p-6 text-paper md:flex md:flex-col md:justify-between md:p-10">
+        <div class="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-brand-400/15 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-leaf-500/20 blur-3xl" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex items-center gap-3">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-400 text-xl font-extrabold text-ink">SS</span>
+            <div class="min-w-0">
+                <p class="truncate text-lg font-extrabold">@Model.StoreName</p>
+                <p class="text-xs font-medium text-paper/55">Offline POS</p>
+            </div>
+        </div>
+
+        <div class="relative z-10 mt-8 md:mt-0">
+            <p class="text-[11px] font-bold tracking-[0.18em] text-brand-300 uppercase">Store open</p>
+            <h1 class="mt-2.5 text-3xl leading-tight font-extrabold md:text-4xl">Everything for the store, in one place.</h1>
+            <p class="mt-3 max-w-sm text-sm leading-relaxed text-paper/65">
+                Log in with your Owner PIN to sell, track utang, and manage stock.
+            </p>
+        </div>
+
+        <ul class="relative z-10 mt-8 hidden gap-3 text-sm text-paper/75 md:grid">
+            <li class="flex items-center gap-3">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-300">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></svg>
+                </span>
+                Sell, record utang, and receive payments
+            </li>
+            <li class="flex items-center gap-3">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-300">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5" /></svg>
+                </span>
+                Stock in and check inventory
+            </li>
+            <li class="flex items-center gap-3">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-300">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg>
+                </span>
+                Works offline and keeps data on this laptop
+            </li>
+        </ul>
+    </section>
+
+    <section class="flex items-center justify-center">
+        <div class="card w-full max-w-md p-6 md:p-8">
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-paper text-ink">
+                @if (Model.NeedsSetup)
+                {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4" /><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2" /></svg>
+                }
+                else
+                {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                }
+            </span>
+
+            <h2 class="mt-4 text-xl font-extrabold md:text-2xl">@(Model.NeedsSetup ? "Set up your Owner PIN" : "Log in to continue")</h2>
+            <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+                @if (Model.NeedsSetup)
+                {
+                    <span>Create a 4 to 8 digit PIN. You will enter it each time you open the app.</span>
+                }
+                else
+                {
+                    <span>Enter your Owner PIN to open @Model.StoreName.</span>
+                }
+            </p>
+
+            @if (error is not null)
+            {
+                <div role="alert" class="mt-4 flex items-start gap-2.5 rounded-xl border border-chili-500/30 bg-chili-100 px-3.5 py-3 text-sm font-medium text-chili-700">
+                    <svg class="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+                    <span>@error</span>
+                </div>
+            }
+
+            <form method="post" class="mt-5 grid gap-4">
+                @if (!string.IsNullOrEmpty(Model.ReturnUrl))
+                {
+                    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+                }
+
+                @if (Model.NeedsSetup)
+                {
+                    <div>
+                        <label class="label" for="new-pin">New PIN</label>
+                        <div class="relative">
+                            <input id="new-pin" name="NewPin" class="input tabular pr-11" type="password" data-pin
+                                   inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" title="Use 4 to 8 digits"
+                                   autocomplete="new-password" placeholder="4 to 8 digits" autofocus required />
+                            <button type="button" data-pin-toggle="new-pin" aria-label="Show PIN" aria-pressed="false"
+                                    class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">
+                                <svg data-eye-show width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                <svg data-eye-hide hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A18.15 18.15 0 0 0 2 11s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label" for="confirm-pin">Confirm new PIN</label>
+                        <div class="relative">
+                            <input id="confirm-pin" name="ConfirmPin" class="input tabular pr-11" type="password" data-pin
+                                   inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" title="Use 4 to 8 digits"
+                                   autocomplete="new-password" placeholder="Type it again" required />
+                            <button type="button" data-pin-toggle="confirm-pin" aria-label="Show PIN" aria-pressed="false"
+                                    class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">
+                                <svg data-eye-show width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                <svg data-eye-hide hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A18.15 18.15 0 0 0 2 11s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs leading-relaxed text-ink-soft">
+                        Use 4 to 8 digits. Keep it somewhere safe. You can change it later in Settings.
+                    </p>
+                    <button type="submit" class="btn-primary w-full">
+                        Set PIN &amp; open app
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                }
+                else
+                {
+                    <div>
+                        <label class="label" for="login-pin">Owner PIN</label>
+                        <div class="relative">
+                            <input id="login-pin" name="LoginPin" class="input tabular pr-11" type="password" data-pin
+                                   inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" title="Use 4 to 8 digits"
+                                   autocomplete="current-password" autofocus required />
+                            <button type="button" data-pin-toggle="login-pin" aria-label="Show PIN" aria-pressed="false"
+                                    class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">
+                                <svg data-eye-show width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                <svg data-eye-hide hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19M6.61 6.61A18.15 18.15 0 0 0 2 11s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">
+                        Log in
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                }
+            </form>
+
+            <div class="mt-5 flex items-start gap-2 border-t border-paper-dark pt-4 text-xs leading-relaxed text-ink-soft">
+                <svg class="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                <span>Only a scrambled copy of the PIN is saved on this computer.</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/owner-login.js" asp-append-version="true"></script>
+}
