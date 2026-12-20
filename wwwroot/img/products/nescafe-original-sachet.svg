@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img"><g stroke="#1d1a16" stroke-opacity=".12" stroke-width="1.5">
+  <ellipse cx="200" cy="240" rx="54" ry="9" fill="#000" opacity=".07"/>
+  <path d="M148 92 h104 v118 h-104 z" fill="#8d0801"/>
+  <path d="M148 92 l13 -12 h78 l13 12 z" fill="#5c0500"/>
+  <rect x="158" y="138" width="84" height="42" rx="4" fill="#f5e6d3"/>
+  
+  <text x="200" y="166" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-size="18" font-weight="800" letter-spacing="0.5" fill="#1d1a16" stroke="none">NESCAFE</text></g>
+</svg>

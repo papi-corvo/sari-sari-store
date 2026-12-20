@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img"><g stroke="#1d1a16" stroke-opacity=".12" stroke-width="1.5">
+  <ellipse cx="200" cy="242" rx="62" ry="9" fill="#000" opacity=".07"/>
+  <path d="M156 82 h88 l14 148 h-116 z" fill="#1c7ed6"/>
+  <path d="M156 82 h88 l2 16 h-92 z" fill="#0b4a80"/>
+  <rect x="156" y="146" width="88" height="38" rx="4" fill="#ffe066"/>
+  
+  <text x="200" y="172" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-size="18" font-weight="800" letter-spacing="0.5" fill="#1d1a16" stroke="none">PIATTOS</text></g>
+</svg>

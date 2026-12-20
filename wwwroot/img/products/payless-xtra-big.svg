@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img"><g stroke="#1d1a16" stroke-opacity=".12" stroke-width="1.5">
+  <ellipse cx="200" cy="240" rx="56" ry="9" fill="#000" opacity=".07"/>
+  <rect x="138" y="92" width="124" height="116" rx="8" fill="#2f9e44"/>
+  <rect x="138" y="112" width="124" height="16" fill="#1b6b2c"/>
+  <rect x="152" y="150" width="96" height="40" rx="4" fill="#ffe066"/>
+  
+  <text x="200" y="177" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-size="18" font-weight="800" letter-spacing="0.5" fill="#1d1a16" stroke="none">PAYLESS</text></g>
+</svg>

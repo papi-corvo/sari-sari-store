@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img"><g stroke="#1d1a16" stroke-opacity=".12" stroke-width="1.5">
+  <ellipse cx="200" cy="208" rx="76" ry="10" fill="#000" opacity=".07"/>
+  <rect x="124" y="112" width="152" height="88" rx="26" fill="#f76707"/>
+  <rect x="124" y="140" width="152" height="32" fill="#e7f5ff"/>
+  
+  <text x="200" y="164" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+        font-size="18" font-weight="800" letter-spacing="0.5" fill="#1d1a16" stroke="none">TIDE</text></g>
+</svg>
