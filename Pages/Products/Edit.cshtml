@@ -1,0 +1,93 @@
+@page
+@model SariSariStore.Pages.Products.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New product" : "Edit product";
+}
+
+<div class="mx-auto max-w-2xl">
+    <a asp-page="/Products/Index" class="mb-3 inline-block text-sm font-semibold text-ink-soft hover:text-ink">← Back to products</a>
+
+    <form method="post" class="card p-4 md:p-5">
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+                <label class="label" asp-for="Name">Product name</label>
+                <input class="input" asp-for="Name" placeholder="e.g. Lucky Me Pancit Canton" autofocus data-input="product" maxlength="120" />
+                <span asp-validation-for="Name" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+
+            <div>
+                <label class="label" asp-for="CategoryId">Category</label>
+                <select class="input" asp-for="CategoryId">
+                    <option value="">Uncategorised</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@category.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label class="label" asp-for="Unit">Unit</label>
+                <input class="input" asp-for="Unit" list="unit-options" placeholder="pc" data-input="unit" maxlength="16" />
+                <span asp-validation-for="Unit" class="mt-1 block text-xs font-medium text-red-600"></span>
+                <datalist id="unit-options">
+                    <option value="pc"></option>
+                    <option value="sachet"></option>
+                    <option value="pack"></option>
+                    <option value="bottle"></option>
+                    <option value="can"></option>
+                    <option value="kilo"></option>
+                    <option value="bag"></option>
+                </datalist>
+            </div>
+
+            <div>
+                <label class="label" asp-for="LowStockLevel">Low stock alert at</label>
+                <input class="input" asp-for="LowStockLevel" type="text" inputmode="numeric" autocomplete="off" data-input="int" />
+                <span asp-validation-for="LowStockLevel" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+
+            <div>
+                <label class="label" asp-for="Cost">Cost (₱)</label>
+                <input class="input tabular" asp-for="Cost" type="text" inputmode="decimal" autocomplete="off" data-input="money" />
+                <span asp-validation-for="Cost" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+
+            <div>
+                <label class="label" asp-for="Price">Selling price (₱)</label>
+                <input class="input tabular" asp-for="Price" type="text" inputmode="decimal" autocomplete="off" data-input="money" />
+                <span asp-validation-for="Price" class="mt-1 block text-xs font-medium text-red-600"></span>
+            </div>
+
+            @if (Model.IsNew)
+            {
+                <div class="sm:col-span-2">
+                    <label class="label" asp-for="OpeningStock">Opening stock</label>
+                    <input class="input" asp-for="OpeningStock" type="text" inputmode="numeric" autocomplete="off" data-input="int" />
+                    <span asp-validation-for="OpeningStock" class="mt-1 block text-xs font-medium text-red-600"></span>
+                    <p class="mt-1 text-xs text-ink-soft">Recorded as a stock-in movement so the ledger stays honest.</p>
+                </div>
+            }
+            else if (Model.Product is not null)
+            {
+                <div class="sm:col-span-2 rounded-xl bg-paper px-3.5 py-3 text-sm">
+                    Stock on hand: <span class="font-bold">@Model.Product.StockOnHand @Model.Product.Unit</span>
+                    <span class="text-ink-soft">— change it from <a asp-page="/Inventory/Index" asp-route-productId="@Model.Product.Id" class="font-bold text-leaf-700 hover:underline">Inventory</a>.</span>
+                </div>
+            }
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div asp-validation-summary="ModelOnly"></div>
+                <p>Please fix the highlighted fields.</p>
+            </div>
+        }
+
+        <div class="mt-5 flex items-center justify-end gap-2">
+            <a asp-page="/Products/Index" class="btn-ghost">Cancel</a>
+            <button type="submit" class="btn-primary">@(Model.IsNew ? "Add product" : "Save changes")</button>
+        </div>
+    </form>
+</div>

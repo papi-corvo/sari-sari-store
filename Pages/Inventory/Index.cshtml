@@ -1,0 +1,200 @@
+@page
+@model SariSariStore.Pages.Inventory.IndexModel
+@{
+    ViewData["Title"] = "Inventory";
+    var selected = Model.Products.FirstOrDefault(p => p.Id == Model.ProductId);
+}
+
+@if (TempData["Message"] is string message)
+{
+    <div class="mb-4 rounded-xl border border-leaf-500/30 bg-leaf-100 px-4 py-3 text-sm font-medium text-leaf-700">@message</div>
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<div class="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+
+    <div class="flex flex-col gap-4">
+        <section class="card p-4 md:p-5">
+            <h2 class="text-sm font-bold">Receive delivery</h2>
+            <p class="mt-1 text-xs text-ink-soft">Stock in what arrived from the wholesaler. Every delivery is logged.</p>
+
+            <form method="post" asp-page-handler="StockIn" class="mt-4 grid gap-3">
+                <div>
+                    <label class="label" for="stock-in-search">Product</label>
+                    <input id="stock-in-search" class="input mb-2" type="search" placeholder="Search product…" autocomplete="off" data-input="search-product" maxlength="80" />
+                    <select id="product-select" name="ProductId" class="input" required aria-label="Product">
+                        <option value="">Choose a product…</option>
+                        @foreach (var product in Model.Products)
+                        {
+                            <option value="@product.Id" selected="@(Model.ProductId == product.Id)">
+                                @product.Name — @product.StockOnHand @product.Unit on hand
+                            </option>
+                        }
+                    </select>
+                    <p id="stock-in-empty" class="mt-1.5 hidden text-xs font-semibold text-ink-soft">No product matches that search.</p>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label class="label" asp-for="Quantity">Quantity received</label>
+                        <input class="input tabular" asp-for="Quantity" type="text" inputmode="numeric" autocomplete="off" data-input="int" />
+                    </div>
+                    <div>
+                        <label class="label" asp-for="Note">Note</label>
+                        <input class="input" asp-for="Note" placeholder="e.g. Coke delivery" data-input="note" maxlength="80" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary justify-self-start">Add to stock</button>
+            </form>
+        </section>
+
+        <section class="card p-4 md:p-5">
+            <h2 class="text-sm font-bold">Correct a count</h2>
+            <p class="mt-1 text-xs text-ink-soft">
+                After a physical count. Use this for damaged or missing items — the difference is written to the ledger.
+            </p>
+
+            <form method="post" asp-page-handler="Adjust" class="mt-4 grid gap-3">
+                <div>
+                    <label class="label" for="adjust-product">Product</label>
+                    <select id="adjust-product" name="ProductId" class="input" required>
+                        <option value="">Choose a product…</option>
+                        @foreach (var product in Model.Products)
+                        {
+                            <option value="@product.Id" data-stock="@product.StockOnHand" selected="@(Model.ProductId == product.Id)">
+                                @product.Name — @product.StockOnHand @product.Unit on hand
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label class="label" asp-for="NewStock">Counted stock</label>
+                        <input class="input tabular" asp-for="NewStock" id="new-stock" type="text" inputmode="numeric" autocomplete="off" data-input="int" />
+                        <p class="mt-1 text-xs text-ink-soft">Prefilled with the stock on hand — type what you actually counted.</p>
+                    </div>
+                    <div>
+                        <label class="label" asp-for="Reason">Reason</label>
+                        <input class="input" asp-for="Reason" placeholder="e.g. 3 sachets damaged" data-input="note" maxlength="80" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-dark justify-self-start">Save count</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card overflow-hidden">
+        <div class="border-b border-paper-dark px-4 py-3">
+            <h2 class="text-sm font-bold">Stock movements</h2>
+            <p class="text-xs text-ink-soft">Latest 25 changes</p>
+        </div>
+
+        @if (Model.Movements.Count == 0)
+        {
+            <p class="px-4 py-8 text-xs text-ink-soft">No movements yet.</p>
+        }
+        else
+        {
+            <div class="max-h-[34rem] overflow-y-auto">
+                <table class="w-full">
+                    <thead class="sticky top-0 bg-paper text-xs">
+                        <tr>
+                            <th class="th">Product</th>
+                            <th class="th">Type</th>
+                            <th class="th text-right">Change</th>
+                            <th class="th hidden text-right sm:table-cell">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-paper-dark">
+                        @foreach (var movement in Model.Movements)
+                        {
+                            <tr>
+                                <td class="td">
+                                    <span class="block max-w-[9rem] truncate font-medium sm:max-w-[12rem]">@movement.Product?.Name</span>
+                                    <span class="text-xs text-ink-soft">@movement.CreatedAt.ToString("MMM d, h:mm tt") · @movement.Reference</span>
+                                </td>
+                                <td class="td">
+                                    <span class="chip @(movement.Type == StockMovementType.Sale ? "bg-chili-100 text-chili-700" : movement.Type == StockMovementType.StockIn ? "bg-leaf-100 text-leaf-700" : "bg-paper-dark text-ink")">
+                                        @movement.Type
+                                    </span>
+                                </td>
+                                <td class="td tabular text-right font-semibold @(movement.QuantityChange < 0 ? "text-chili-600" : "text-leaf-700")">
+                                    @(movement.QuantityChange > 0 ? "+" : "")@movement.QuantityChange
+                                </td>
+                                <td class="td tabular hidden text-right sm:table-cell">@movement.BalanceAfter</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Filter the stock-in product list by name so nobody scrolls a long dropdown.
+        (function () {
+            const search = document.getElementById('stock-in-search');
+            const select = document.getElementById('product-select');
+            const empty = document.getElementById('stock-in-empty');
+            if (!search || !select) return;
+
+            const options = Array.from(select.options);
+
+            search.addEventListener('input', function () {
+                const term = search.value.trim().toLowerCase();
+                let firstMatch = null;
+                let matches = 0;
+
+                options.forEach(function (option) {
+                    if (!option.value) return;
+                    const match = !term || option.textContent.toLowerCase().indexOf(term) !== -1;
+                    option.hidden = !match;
+                    if (match) {
+                        matches++;
+                        if (firstMatch === null) firstMatch = option;
+                    }
+                });
+
+                empty?.classList.toggle('hidden', matches > 0);
+
+                const selected = select.selectedOptions[0];
+                if (term && (!selected || !selected.value || selected.hidden)) {
+                    select.value = firstMatch ? firstMatch.value : '';
+                }
+            });
+        })();
+
+        // Keep "Counted stock" in step with the product picked, so the store owner
+        // edits the real on-hand number instead of a leftover 0.
+        (function () {
+            const select = document.getElementById('adjust-product');
+            const input = document.getElementById('new-stock');
+            if (!select || !input) return;
+
+            function sync(onlyIfUntouched) {
+                const option = select.selectedOptions[0];
+                if (!option || !option.value) return;
+                if (onlyIfUntouched && input.value !== '0' && input.value !== '') return;
+                const stock = option.dataset.stock;
+                if (stock !== undefined) input.value = stock;
+            }
+
+            select.addEventListener('change', function () { sync(false); });
+
+            // On load: fill it from the product in the URL, but never overwrite a
+            // value the server just re-rendered after a validation error.
+            sync(true);
+        })();
+    </script>
+}

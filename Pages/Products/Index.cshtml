@@ -1,0 +1,104 @@
+@page
+@model SariSariStore.Pages.Products.IndexModel
+@inject SariSariStore.Services.ProductImages Images
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <p class="text-sm text-ink-soft">@Model.Products.Count item@(Model.Products.Count == 1 ? "" : "s") shown</p>
+    </div>
+    <a asp-page="/Products/Edit" class="btn-primary text-xs md:text-sm">+ New product</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="mb-4 rounded-xl border border-leaf-500/30 bg-leaf-100 px-4 py-3 text-sm font-medium text-leaf-700">@message</div>
+}
+
+<form method="get" class="card mb-4 grid gap-3 p-3 md:grid-cols-[1fr_12rem_auto_auto]">
+    <input class="input" type="search" name="q" value="@Model.Q" placeholder="Search product name…" data-input="search-product" maxlength="80" />
+    <select class="input" name="categoryId">
+        <option value="">All categories</option>
+        @foreach (var category in Model.Categories)
+        {
+            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+        }
+    </select>
+    <label class="flex items-center gap-2 px-1 text-sm font-medium">
+        <input type="checkbox" name="low" value="true" checked="@Model.Low" class="h-4 w-4 rounded border-paper-dark" />
+        Low stock only
+    </label>
+    <button type="submit" class="btn-dark">Filter</button>
+</form>
+
+<section class="card overflow-hidden">
+    @if (Model.Products.Count == 0)
+    {
+        <div class="px-4 py-12 text-center">
+            <p class="font-semibold">Nothing matches that filter</p>
+            <p class="mt-1 text-sm text-ink-soft">Try a different search, or add a new product.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-paper/60">
+                    <tr>
+                        <th class="th">Product</th>
+                        <th class="th hidden sm:table-cell">Category</th>
+                        <th class="th hidden text-right sm:table-cell">Cost</th>
+                        <th class="th text-right">Price</th>
+                        <th class="th text-right">Stock</th>
+                        <th class="th hidden text-right sm:table-cell">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-dark">
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr class="hover:bg-paper/50 @(product.IsActive ? "" : "opacity-50")">
+                            <td class="td">
+                                <div class="flex items-center gap-2.5">
+                                    @{ var photo = Images.UrlFor(product.Name); }
+                                    <span class="hidden h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-paper sm:flex">
+                                        @if (photo is not null)
+                                        {
+                                            <img src="@photo" alt="" loading="lazy" class="h-full w-full object-cover" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-xs font-black text-ink-soft/40">@(product.Name.Length > 0 ? product.Name[..1].ToUpperInvariant() : "?")</span>
+                                        }
+                                    </span>
+                                    <span class="min-w-0">
+                                        <a asp-page="/Products/Edit" asp-route-id="@product.Id" class="font-bold hover:text-leaf-700 hover:underline">@product.Name</a>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="td hidden text-ink-soft sm:table-cell">@(product.Category?.Name ?? "—")</td>
+                            <td class="td tabular hidden text-right text-ink-soft sm:table-cell">@Money.Peso(product.CostCentavos)</td>
+                            <td class="td tabular text-right font-semibold">@Money.Peso(product.PriceCentavos)</td>
+                            <td class="td text-right">
+                                <span class="chip whitespace-nowrap @(product.StockOnHand <= 0 ? "bg-red-100 text-red-700" : product.IsLowStock ? "bg-brand-100 text-brand-800" : "bg-leaf-100 text-leaf-700")">
+                                    @product.StockOnHand @product.Unit
+                                </span>
+                            </td>
+                            <td class="td hidden text-right sm:table-cell">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a asp-page="/Inventory/Index" asp-route-productId="@product.Id" class="text-xs font-bold text-leaf-700 hover:underline">Stock</a>
+                                    <form method="post" asp-page-handler="Toggle" asp-route-id="@product.Id" class="hidden sm:block">
+                                        <button type="submit" class="text-xs font-semibold text-ink-soft hover:text-ink">
+                                            @(product.IsActive ? "Hide" : "Show")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
