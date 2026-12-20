@@ -1,0 +1,20 @@
+bin/
+obj/
+node_modules/
+.vs/
+*.user
+
+# Tailwind build output (regenerate with: npm run css:build)
+wwwroot/css/output.css
+
+# Local SQLite database + backups — store data, never in git
+App_Data/
+
+# Local workspace and editor helpers
+.freebuff/
+.cloud-attachments/
+note.txt
+
+# OS files
+.DS_Store
+Thumbs.db

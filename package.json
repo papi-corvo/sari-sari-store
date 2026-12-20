@@ -1,0 +1,21 @@
+{
+  "name": "sari-sari-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first sari-sari store POS and utang tracker.",
+  "scripts": {
+    "css:build": "tailwindcss -i ./wwwroot/css/input.css -o ./wwwroot/css/output.css --minify",
+    "css:watch": "tailwindcss -i \"%CD%/wwwroot/css/input.css\" -o \"%CD%/wwwroot/css/output.css\" --watch",
+    "dotnet:watch": "dotnet watch --project \"%CD%/SariSariStore.csproj\" run",
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 start",
+    "dev:restart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 restart",
+    "dev:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 stop",
+    "dev:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 status",
+    "build": "npm run css:build && dotnet build"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "concurrently": "^10.0.7",
+    "tailwindcss": "^4.3.5"
+  }
+}
