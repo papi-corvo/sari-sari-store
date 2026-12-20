@@ -1,0 +1,216 @@
+@page
+@model SariSariStore.Pages.Sales.NewModel
+@{
+    ViewData["Title"] = "New Sale";
+}
+
+<form method="post" class="hidden">@Html.AntiForgeryToken()</form>
+
+<div id="pos-success" class="mb-4 hidden rounded-2xl border border-leaf-500/30 bg-leaf-100 p-4 md:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <p class="text-base font-extrabold text-leaf-700">Sale saved</p>
+            <p id="pos-success-detail" class="text-sm text-ink-soft"></p>
+        </div>
+        <button type="button" id="pos-next-sale" class="btn-primary">Next sale</button>
+    </div>
+</div>
+
+<div id="pos" class="grid gap-4 lg:grid-cols-[1fr_24rem]">
+
+    <section class="min-w-0 pb-24 lg:pb-0">
+        <div class="sticky top-[4.25rem] z-10 -mx-1 bg-paper/95 px-1 pt-1 pb-3 backdrop-blur md:top-16">
+            <div class="relative">
+                <svg class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-soft" width="18" height="18"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input id="pos-search" class="input !py-3 pl-11 text-base" type="search" autocomplete="off" autofocus data-input="search-product" maxlength="80"
+                       placeholder="Search product name…" />
+                <button type="button" id="pos-clear-search"
+                        class="absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-ink-soft hover:bg-paper">
+                    Clear
+                </button>
+            </div>
+
+            <div id="pos-categories" class="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-1">
+                <button type="button" data-category="" class="pos-chip chip shrink-0 bg-ink text-paper">All</button>
+                @foreach (var category in Model.Categories)
+                {
+                    <button type="button" data-category="@category.Name"
+                            class="pos-chip chip shrink-0 bg-white text-ink-soft ring-1 ring-paper-dark hover:bg-paper">
+                        @category.Name
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div id="pos-grid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+            @foreach (var product in Model.Products)
+            {
+                <button type="button"
+                        class="pos-product group flex flex-col overflow-hidden rounded-2xl border border-paper-dark bg-white text-left transition-colors hover:border-leaf-500 hover:bg-leaf-100/30 disabled:cursor-not-allowed disabled:opacity-40"
+                        data-id="@product.Id"
+                        data-name="@product.Name"
+                        data-price="@product.PriceCentavos"
+                        data-stock="@product.StockOnHand"
+                        disabled="@(product.StockOnHand <= 0)">
+                    <span class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-paper">
+                        @if (product.ImageUrl is not null)
+                        {
+                            <img src="@product.ImageUrl" alt="" loading="lazy" class="h-full w-full object-cover" />
+                        }
+                        else
+                        {
+                            <span class="text-2xl font-black text-ink-soft/25">@(product.Name.Length > 0 ? product.Name[..1].ToUpperInvariant() : "?")</span>
+                        }
+                    </span>
+                    <span class="flex flex-col items-start gap-0.5 p-2.5">
+                        <span class="line-clamp-2 text-[13px] leading-snug font-semibold sm:text-sm">@product.Name</span>
+                        <span class="tabular text-sm font-extrabold">@Money.Peso(product.PriceCentavos)</span>
+                        <span class="text-[11px] text-ink-soft" data-stock-label>@product.StockOnHand @product.Unit left</span>
+                    </span>
+                </button>
+            }
+        </div>
+
+        <p id="pos-empty" class="hidden py-12 text-center text-sm text-ink-soft">No product matches that search.</p>
+    </section>
+
+    <aside id="pos-cart-sheet"
+           class="fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-200 ease-out lg:sticky lg:top-20 lg:z-auto lg:translate-y-0 lg:self-start">
+        <div class="card mx-2 mb-[calc(0.5rem+env(safe-area-inset-bottom))] flex max-h-[85dvh] flex-col overflow-hidden rounded-2xl shadow-xl lg:mx-0 lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:shadow-sm">
+            <div class="flex items-center justify-between gap-2 border-b border-paper-dark px-4 py-3">
+                <h2 class="text-sm font-bold">Current sale</h2>
+                <div class="flex items-center gap-3">
+                    <button type="button" id="pos-clear-cart" class="text-xs font-semibold text-ink-soft hover:text-red-600">Clear</button>
+                    <button type="button" id="pos-cart-close" aria-label="Close cart"
+                            class="flex h-9 w-9 items-center justify-center rounded-lg border border-paper-dark text-ink-soft hover:bg-paper lg:hidden">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                             stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="pos-cart" class="flex-1 divide-y divide-paper-dark overflow-y-auto">
+                <p id="pos-cart-empty" class="px-4 py-10 text-center text-sm text-ink-soft">
+                    Tap a product to start.<br />
+                    <span class="text-xs">Enter adds the first search match.</span>
+                </p>
+            </div>
+
+            <div class="border-t border-paper-dark bg-paper/60 px-4 py-3">
+                <div class="flex items-baseline justify-between">
+                    <span class="text-sm font-semibold text-ink-soft">Total</span>
+                    <span id="pos-total" class="tabular text-2xl font-black">₱0.00</span>
+                </div>
+                <p id="pos-item-count" class="mt-0.5 text-xs text-ink-soft">0 items</p>
+            </div>
+
+            <div class="border-t border-paper-dark p-4">
+                <div class="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-paper p-1">
+                    <button type="button" data-paymode="cash" class="pos-paymode rounded-lg bg-ink px-2 py-1.5 text-xs font-bold text-paper shadow-sm">Cash</button>
+                    <button type="button" data-paymode="credit" class="pos-paymode rounded-lg px-2 py-1.5 text-xs font-bold text-ink-soft hover:text-ink">Utang</button>
+                    <button type="button" data-paymode="kupit" class="pos-paymode rounded-lg px-2 py-1.5 text-xs font-bold text-ink-soft hover:text-ink">Kupit</button>
+                </div>
+
+                <div id="pos-cash-panel">
+                    <label class="label" for="pos-cash">Cash received</label>
+                    <input id="pos-cash" class="input tabular !py-2.5 text-right text-base" type="text" data-input="money"
+                           inputmode="decimal" autocomplete="off" placeholder="0.00" />
+
+                    <div class="mt-2 grid grid-cols-4 gap-1.5">
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="exact">Exact</button>
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="20">20</button>
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="50">50</button>
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="100">100</button>
+                        <button type="button" id="pos-quick-next" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs hidden"></button>
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="200">200</button>
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="500">500</button>
+                        <button type="button" class="pos-quick btn-ghost !px-0 !py-1.5 text-xs" data-amount="1000">1000</button>
+                    </div>
+
+                    <div class="mt-3 flex items-baseline justify-between rounded-xl bg-ink px-3.5 py-2.5 text-paper">
+                        <span class="text-xs font-semibold opacity-70">Change</span>
+                        <span id="pos-change" class="tabular text-lg font-black">₱0.00</span>
+                    </div>
+
+                    <div id="pos-round-tip" class="mt-2.5 hidden rounded-xl border border-brand-400/70 bg-brand-50 px-3 py-2.5" aria-live="polite">
+                        <p class="text-[11px] font-bold tracking-wide text-brand-700 uppercase">Change tip</p>
+                        <p id="pos-round-say" class="mt-1 text-sm leading-snug font-semibold text-ink"></p>
+                        <p id="pos-round-note" class="mt-1 text-xs leading-relaxed text-ink-soft"></p>
+                        <button type="button" id="pos-round-apply" class="btn-dark mt-2 w-full !py-1.5 text-xs"></button>
+                    </div>
+                </div>
+
+                <div id="pos-credit-panel" class="hidden">
+                    <label class="label" for="pos-customer">Charge to</label>
+                    @if (Model.FrequentCustomers.Count > 0)
+                    {
+                        <div id="pos-customer-chips" class="no-scrollbar mb-2 flex gap-1.5 overflow-x-auto pb-0.5" aria-label="Frequent customers">
+                            @foreach (var customer in Model.FrequentCustomers)
+                            {
+                                <button type="button" class="pos-customer-chip chip shrink-0 cursor-pointer border border-paper-dark bg-white text-ink hover:border-leaf-500" data-customer-id="@customer.Id">
+                                    @customer.Name
+                                </button>
+                            }
+                        </div>
+                    }
+                    <select id="pos-customer" class="input">
+                        <option value="">Choose a customer…</option>
+                        @foreach (var customer in Model.Customers)
+                        {
+                            <option value="@customer.Id">
+                                @customer.Name@(customer.BalanceCentavos > 0 ? $" — owes {Money.Peso(customer.BalanceCentavos)}" : "")
+                            </option>
+                        }
+                    </select>
+                    <p class="mt-2 text-xs text-ink-soft">The full amount is added to this customer's utang list.</p>
+                    <div class="mt-3 rounded-xl border border-paper-dark bg-paper/60 p-3">
+                        <label class="label" for="pos-new-customer">New customer? Add them here</label>
+                        <div class="flex gap-2">
+                            <input id="pos-new-customer" class="input" type="text" maxlength="80" placeholder="Customer name" autocomplete="off" data-input="person" />
+                            <button type="button" id="pos-add-customer" class="btn-dark shrink-0 !px-3 text-xs">Add</button>
+                        </div>
+                        <p id="pos-new-customer-msg" class="mt-1.5 hidden text-xs font-semibold"></p>
+                    </div>
+                </div>
+
+                <div id="pos-kupit-panel" class="hidden">
+                    <label class="label" for="pos-kupit-note">Who took it? (optional)</label>
+                    <input id="pos-kupit-note" class="input" type="text" maxlength="80" placeholder="e.g. Nanay, Kuya Jun" data-input="note" />
+                    <p class="mt-2 text-xs text-ink-soft">
+                        Household take-home. Stock is deducted and logged as kupit — it is not counted as a sale,
+                        and nothing is added to cash or utang.
+                    </p>
+                </div>
+
+                <div id="pos-error" class="mt-3 hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"></div>
+
+                <button type="button" id="pos-checkout" class="btn-primary mt-3 w-full !py-3 text-base" disabled>
+                    Complete sale
+                </button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+@* Phone-only cart trigger: the cart itself is a sheet that slides up from here. *@
+<div id="pos-cart-backdrop" class="fixed inset-0 z-30 hidden bg-ink/50 lg:hidden"></div>
+
+<div id="pos-mobile-bar"
+     class="fixed inset-x-0 bottom-0 z-30 hidden border-t border-paper-dark bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <div class="flex items-center gap-3 px-4 py-2.5">
+        <div class="min-w-0 flex-1">
+            <p id="pos-mobile-count" class="text-xs font-semibold text-ink-soft">0 items</p>
+            <p id="pos-mobile-total" class="tabular text-lg leading-tight font-black">₱0.00</p>
+        </div>
+        <button type="button" id="pos-open-cart" class="btn-primary shrink-0">View cart</button>
+    </div>
+</div>
+
+<script id="pos-data" type="application/json" data-mode="@(Model.Mode ?? "cash")">@Html.Raw(Model.ProductsJson)</script>
+
+@section Scripts {
+    <script src="~/js/pos.js" asp-append-version="true"></script>
+}
